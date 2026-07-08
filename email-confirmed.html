@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Email Confirmed — The05Company</title>
+<style>
+  :root {
+    --bg: #101014;
+    --panel: #17171d;
+    --border: #27272f;
+    --text: #f2f2f4;
+    --text-dim: #9a9aa6;
+    --accent: #4C7CF0;
+    --good: #38C793;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    max-width: 420px;
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 36px 32px;
+    text-align: center;
+  }
+  .check {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(56, 199, 147, 0.14);
+    color: var(--good);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+  h1 {
+    font-size: 19px;
+    margin: 0 0 8px;
+    font-weight: 650;
+  }
+  p {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin: 0 0 4px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .logo {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand span {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="check">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h1>Email confirmed</h1>
+    <p>Your account is verified. You can close this tab and head back to 05 Reader —</p>
+    <p>open the extension popup and sign in.</p>
+    <div class="brand">
+      <span class="logo">05</span>
+      <span>THE05COMPANY · 05 READER</span>
+    </div>
+  </div>
+</body>
+</html>
