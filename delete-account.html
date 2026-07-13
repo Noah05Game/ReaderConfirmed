@@ -60,3 +60,39 @@
 
       if (!token) {
         render("error", "Invalid link", "This deletion link is missing its token.");
+      } else {
+        // A dropped connection (blocked request, dead wifi, etc.) can leave
+        // fetch() pending forever with no resolve or reject — nothing to
+        // .catch(). Without a hard deadline the page would sit on
+        // "Confirming…" indefinitely instead of ever surfacing an error.
+        var controller = new AbortController();
+        var timedOut = false;
+        var timeoutId = setTimeout(function () {
+          timedOut = true;
+          controller.abort();
+        }, 12000);
+
+        fetch(SUPABASE_FUNCTION_BASE + "?token=" + encodeURIComponent(token), {
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+        })
+          .then(function (res) {
+            clearTimeout(timeoutId);
+            return res.json();
+          })
+          .then(function (data) {
+            render(data.status === "ok" ? "ok" : "error", data.heading, data.message);
+          })
+          .catch(function () {
+            render(
+              "error",
+              "Something went wrong",
+              timedOut
+                ? "This is taking too long to respond. Check your connection (or try disabling any ad blocker/privacy extension) and reload this page."
+                : "Couldn't reach the server to confirm this. Please try again shortly."
+            );
+          });
+      }
+    </script>
+  </body>
+</html>
