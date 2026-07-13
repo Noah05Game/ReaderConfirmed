@@ -5,14 +5,13 @@
   https://security.the05company.com/delete-account.html?token=...
   instead of the raw *.supabase.co URL.
 
-  GitHub Pages only serves static files — it can't run the actual deletion
-  logic (that needs the Supabase service-role key and a database check), so
-  this page's only job is to read the token from its own URL and forward
-  the browser to the real Supabase Edge Function, which does the real work
-  and renders the final result. The address bar will show your custom
-  domain briefly, then switch to the supabase.co domain once the redirect
-  lands — that's an inherent limit of GitHub Pages being static-only, not
-  something this page can avoid.
+  This fetches the result as JSON (Accept: application/json) and renders it
+  itself, rather than redirecting to the Supabase URL — Supabase's own edge
+  gateway rewrites that endpoint's Content-Type to text/plain and adds
+  X-Content-Type-Options: nosniff, which makes every browser show raw
+  markup as text if you navigate there directly. Fetching the JSON and
+  rendering it here sidesteps that entirely, since this page's headers are
+  whatever GitHub Pages serves (correct, uncontested by any gateway).
 
   SUPABASE_FUNCTION_BASE below is tied to this specific Supabase project —
   update it if you ever move to a different project.
@@ -26,17 +25,13 @@
   <body style="margin:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
     <div style="display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;">
       <div style="max-width:420px;width:100%;background:#ffffff;border-radius:24px;padding:40px 36px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.12);">
+        <div id="icon" style="width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,0.05);color:#8a8a90;font-size:22px;font-weight:700;line-height:48px;margin:0 auto 20px;">&hellip;</div>
         <div style="font-size:18px;font-weight:750;color:#111114;letter-spacing:-0.2px;">05 Explain</div>
         <div style="font-size:11px;color:#8a8a90;margin:4px 0 26px;letter-spacing:0.3px;">
           POWERED BY 05 AI &middot; THE05COMPANY
         </div>
-        <div id="status" style="font-size:15px;color:#4b4b52;">Confirming&hellip;</div>
-        <noscript>
-          <div style="font-size:13px;color:#4b4b52;margin-top:10px;">
-            JavaScript is required to continue. If this page doesn't redirect automatically,
-            <a id="fallback-link" href="#">click here</a>.
-          </div>
-        </noscript>
+        <div id="heading" style="font-size:18px;font-weight:650;color:#4b4b52;margin-bottom:10px;">Confirming&hellip;</div>
+        <div id="message" style="font-size:14px;line-height:1.6;color:#4b4b52;"></div>
       </div>
     </div>
 
@@ -45,18 +40,23 @@
       var SUPABASE_FUNCTION_BASE =
         "https://iusqbkcsnkbwmvwbbdib.supabase.co/functions/v1/confirm-account-deletion";
 
+      var iconEl = document.getElementById("icon");
+      var headingEl = document.getElementById("heading");
+      var messageEl = document.getElementById("message");
+
+      function render(tone, heading, message) {
+        var accent = tone === "ok" ? "#16a34a" : "#dc2626";
+        var accentSoft = tone === "ok" ? "rgba(22,163,74,0.12)" : "rgba(220,38,38,0.12)";
+        iconEl.style.background = accentSoft;
+        iconEl.style.color = accent;
+        iconEl.textContent = tone === "ok" ? "✓" : "!";
+        headingEl.style.color = accent;
+        headingEl.textContent = heading;
+        messageEl.textContent = message;
+      }
+
       var params = new URLSearchParams(window.location.search);
       var token = params.get("token");
-      var statusEl = document.getElementById("status");
 
       if (!token) {
-        statusEl.textContent = "This link is missing its token.";
-      } else {
-        var target = SUPABASE_FUNCTION_BASE + "?token=" + encodeURIComponent(token);
-        var fallback = document.getElementById("fallback-link");
-        if (fallback) fallback.href = target;
-        window.location.replace(target);
-      }
-    </script>
-  </body>
-</html>
+        render("error", "Invalid link", "This deletion link is missing its token.");
